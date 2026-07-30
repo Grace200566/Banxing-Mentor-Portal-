@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>伴行導師｜入口</title>
+<style>
+  :root{
+    --paper:#F6F2E9;
+    --ink:#26332B;
+    --moss:#3D5C45;
+    --moss-dark:#2A4232;
+    --gold:#B99457;
+    --line:#DCD3BF;
+    --card:#FFFEFB;
+    --error:#A8452F;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(185,148,87,0.10), transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(61,92,69,0.10), transparent 45%),
+      var(--paper);
+    font-family: "Noto Serif TC","PingFang TC","Microsoft JhengHei",serif;
+    color:var(--ink);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+
+  /* ---------- 入口卡片（密碼 + API Key） ---------- */
+  .gate{
+    width:100%;
+    max-width:420px;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:44px 36px 36px;
+    box-shadow:0 24px 60px -30px rgba(38,51,43,0.35);
+    position:relative;
+  }
+  .gate::before{
+    content:"";
+    position:absolute;
+    top:0; left:0; right:0;
+    height:3px;
+    background:linear-gradient(90deg,var(--moss),var(--gold));
+  }
+  .mark{
+    font-size:34px;
+    line-height:1;
+    margin-bottom:14px;
+    display:block;
+  }
+  .gate h1{
+    font-size:24px;
+    margin:0 0 6px;
+    letter-spacing:0.06em;
+    font-weight:600;
+  }
+  .gate p.tagline{
+    margin:0 0 30px;
+    font-size:13px;
+    color:#6B7A6F;
+    letter-spacing:0.02em;
+  }
+  .field{
+    margin-bottom:18px;
+  }
+  .field label{
+    display:block;
+    font-size:12px;
+    color:var(--moss-dark);
+    letter-spacing:0.08em;
+    margin-bottom:7px;
+    font-weight:600;
+  }
+  .field input{
+    width:100%;
+    padding:12px 14px;
+    border:1px solid var(--line);
+    border-radius:3px;
+    background:#FCFAF5;
+    font-size:14px;
+    color:var(--ink);
+    font-family:inherit;
+    outline:none;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .field input:focus{
+    border-color:var(--moss);
+    background:#fff;
+  }
+  .field small{
+    display:block;
+    margin-top:6px;
+    font-size:11px;
+    color:#8A9088;
+  }
+  .enter-btn{
+    width:100%;
+    padding:13px;
+    margin-top:8px;
+    background:var(--moss);
+    color:#F6F2E9;
+    border:none;
+    border-radius:3px;
+    font-size:14px;
+    letter-spacing:0.12em;
+    font-family:inherit;
+    cursor:pointer;
+    transition:background .15s ease, transform .1s ease;
+  }
+  .enter-btn:hover{ background:var(--moss-dark); }
+  .enter-btn:active{ transform:scale(0.99); }
+
+  .err{
+    color:var(--error);
+    font-size:12px;
+    margin-top:10px;
+    display:none;
+  }
+  .shake{ animation:shake .32s; }
+  @keyframes shake{
+    0%,100%{transform:translateX(0);}
+    25%{transform:translateX(-6px);}
+    75%{transform:translateX(6px);}
+  }
+
+  /* ---------- 模組選單 ---------- */
+  .hall{
+    width:100%;
+    max-width:760px;
+    display:none;
+  }
+  .hall-header{
+    text-align:center;
+    margin-bottom:34px;
+  }
+  .hall-header .mark{ display:inline-block; margin-bottom:10px; }
+  .hall-header h1{
+    font-size:26px;
+    margin:0 0 8px;
+    letter-spacing:0.05em;
+  }
+  .hall-header p{
+    margin:0;
+    font-size:13px;
+    color:#6B7A6F;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:16px;
+  }
+  @media (max-width:560px){
+    .grid{ grid-template-columns:1fr; }
+  }
+  .module-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:22px 20px;
+    text-decoration:none;
+    color:var(--ink);
+    display:block;
+    position:relative;
+    transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  }
+  .module-card:hover{
+    transform:translateY(-3px);
+    border-color:var(--moss);
+    box-shadow:0 16px 30px -18px rgba(38,51,43,0.4);
+  }
+  .module-card .stage{
+    font-size:11px;
+    color:var(--gold);
+    letter-spacing:0.14em;
+    font-weight:600;
+    margin-bottom:8px;
+  }
+  .module-card h2{
+    font-size:17px;
+    margin:0 0 6px;
+    font-weight:600;
+  }
+  .module-card .desc{
+    font-size:12px;
+    color:#7C877F;
+    line-height:1.5;
+  }
+  .key-status{
+    text-align:center;
+    margin-top:26px;
+    font-size:11px;
+    color:#8A9088;
+  }
+  .key-status button{
+    background:none;
+    border:none;
+    color:var(--moss);
+    text-decoration:underline;
+    cursor:pointer;
+    font-size:11px;
+    font-family:inherit;
+  }
+</style>
+</head>
+<body>
+
+  <!-- 入口：密碼 + API Key -->
+  <div class="gate" id="gate">
+    <span class="mark">🌱</span>
+    <h1>伴行導師</h1>
+    <p class="tagline">管理路上雙向同行，從容扎根成長的陪伴者</p>
+
+    <div class="field">
+      <label id="pass-label">入口密碼</label>
+      <input type="password" id="portal-pass" placeholder="請輸入密碼" autocomplete="off">
+      <small id="pass-hint" style="display:none;">第一次使用，請自行設定一組密碼，之後每次都要用這組密碼登入</small>
+    </div>
+
+    <div class="field">
+      <label>Anthropic API Key</label>
+      <input type="password" id="portal-key" placeholder="sk-ant-...">
+      <small>將自動帶入你選擇的模組，不需重複輸入</small>
+    </div>
+
+    <button class="enter-btn" id="enter-btn" onclick="tryEnter()">進　入</button>
+    <div class="err" id="gate-err"></div>
+  </div>
+
+  <!-- 模組選單 -->
+  <div class="hall" id="hall">
+    <div class="hall-header">
+      <span class="mark">🌱</span>
+      <h1>選擇今天要陪伴的階段</h1>
+      <p>六個模組，陪新任主管走過管理路上的每一步</p>
+    </div>
+
+    <div class="grid" id="module-grid"></div>
+
+    <div class="key-status" id="key-status"></div>
+    <div class="key-status"><button onclick="resetPassword()">重設入口密碼</button></div>
+  </div>
+
+<script>
+  const SESSION_FLAG = "banxing_portal_auth";
+  const KEY_STORE = "banxing_api_key";
+  const PASS_STORE = "banxing_portal_pass";
+
+  const MODULES = [
+    { stage:"STAGE 01", name:"角色轉變",     desc:"從個人貢獻者到管理者的心態轉換",     url:"https://banxing-mentor-module1.vercel.app/" },
+    { stage:"STAGE 02", name:"管事篇",       desc:"目標拆解、任務指派與追蹤",           url:"https://banxing-mentor-wpo3.vercel.app/" },
+    { stage:"STAGE 03", name:"理人篇",       desc:"帶人帶心，理解與激勵團隊成員",       url:"https://banxing-mentor.vercel.app/" },
+    { stage:"STAGE 04", name:"向上管理",     desc:"與主管同步期待，爭取資源與支持",     url:"https://banxing-mentor-8la3.vercel.app/" },
+    { stage:"STAGE 05", name:"橫向協作",     desc:"跨部門溝通協調，化解本位主義",       url:"https://banxing-mentor-98u2.vercel.app/" },
+    { stage:"STAGE 06", name:"自我覺察和修煉", desc:"領導者的內在修煉與長期成長",         url:"https://banxing-mentor-module-6.vercel.app/" },
+  ];
+
+  const gateEl = document.getElementById('gate');
+  const hallEl = document.getElementById('hall');
+  const errEl = document.getElementById('gate-err');
+
+  function renderModules(apiKey){
+    const grid = document.getElementById('module-grid');
+    grid.innerHTML = "";
+    MODULES.forEach(m=>{
+      const href = apiKey ? (m.url + "?key=" + encodeURIComponent(apiKey)) : m.url;
+      const a = document.createElement('a');
+      a.href = href;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.className = "module-card";
+      a.innerHTML = `
+        <div class="stage">${m.stage}</div>
+        <h2>${m.name}</h2>
+        <div class="desc">${m.desc}</div>
+      `;
+      grid.appendChild(a);
+    });
+
+    const statusEl = document.getElementById('key-status');
+    if(apiKey){
+      statusEl.innerHTML = `已帶入 API Key（點選模組會自動填入） · <button onclick="clearKey()">清除 Key</button>`;
+    } else {
+      statusEl.innerHTML = `尚未提供 API Key，點選模組後需自行輸入`;
+    }
+  }
+
+  function showHall(apiKey){
+    gateEl.style.display = "none";
+    hallEl.style.display = "block";
+    renderModules(apiKey);
+  }
+
+  function clearKey(){
+    localStorage.removeItem(KEY_STORE);
+    renderModules("");
+  }
+
+  function shakeGate(msg){
+    errEl.textContent = msg;
+    errEl.style.display = "block";
+    gateEl.classList.remove('shake');
+    void gateEl.offsetWidth;
+    gateEl.classList.add('shake');
+  }
+
+  function tryEnter(){
+    const pass = document.getElementById('portal-pass').value.trim();
+    const key = document.getElementById('portal-key').value.trim();
+    const savedPass = localStorage.getItem(PASS_STORE);
+
+    if(!pass){
+      shakeGate("請輸入密碼");
+      return;
+    }
+
+    if(!savedPass){
+      // 第一次使用：把使用者輸入的密碼設為往後登入密碼
+      localStorage.setItem(PASS_STORE, pass);
+    } else if(pass !== savedPass){
+      shakeGate("密碼錯誤，請再試一次");
+      return;
+    }
+
+    sessionStorage.setItem(SESSION_FLAG, "true");
+    if(key){ localStorage.setItem(KEY_STORE, key); }
+
+    showHall(key || localStorage.getItem(KEY_STORE) || "");
+  }
+
+  function resetPassword(){
+    if(confirm("確定要重設入口密碼嗎？重設後下次登入需要重新設定新密碼。")){
+      localStorage.removeItem(PASS_STORE);
+      sessionStorage.removeItem(SESSION_FLAG);
+      hallEl.style.display = "none";
+      gateEl.style.display = "block";
+      document.getElementById('portal-pass').value = "";
+      applyGateMode();
+    }
+  }
+
+  function applyGateMode(){
+    const savedPass = localStorage.getItem(PASS_STORE);
+    const label = document.getElementById('pass-label');
+    const hint = document.getElementById('pass-hint');
+    const input = document.getElementById('portal-pass');
+    if(savedPass){
+      label.textContent = "入口密碼";
+      hint.style.display = "none";
+      input.placeholder = "請輸入密碼";
+    } else {
+      label.textContent = "設定入口密碼";
+      hint.style.display = "block";
+      input.placeholder = "請自行設定一組密碼";
+    }
+  }
+
+  // Enter 鍵送出
+  document.getElementById('portal-key').addEventListener('keydown', e=>{
+    if(e.key === "Enter") tryEnter();
+  });
+  document.getElementById('portal-pass').addEventListener('keydown', e=>{
+    if(e.key === "Enter") tryEnter();
+  });
+
+  // 若同一個瀏覽器 session 已驗證過，直接進入選單（API Key 若有記住的就帶入）
+  window.addEventListener('DOMContentLoaded', ()=>{
+    applyGateMode();
+    if(sessionStorage.getItem(SESSION_FLAG) === "true"){
+      showHall(localStorage.getItem(KEY_STORE) || "");
+    } else {
+      const savedKey = localStorage.getItem(KEY_STORE);
+      if(savedKey){ document.getElementById('portal-key').value = savedKey; }
+    }
+  });
+</script>
+
+</body>
+</html>
