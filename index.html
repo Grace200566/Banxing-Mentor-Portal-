@@ -269,7 +269,8 @@
     const grid = document.getElementById('module-grid');
     grid.innerHTML = "";
     MODULES.forEach(m=>{
-      const href = apiKey ? (m.url + "?key=" + encodeURIComponent(apiKey)) : m.url;
+      // Key 放在 # 後面：不會送到伺服器，模組讀到後會從網址列擦掉
+      const href = apiKey ? (m.url + "#key=" + encodeURIComponent(apiKey)) : m.url;
       const a = document.createElement('a');
       a.href = href;
       a.target = "_blank";
